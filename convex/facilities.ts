@@ -1,6 +1,10 @@
-import { query } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+import { category } from "./schema";
 
-// 地図に出す対象施設を、地図表示に必要な項目だけ返す（数千件なので全件返して画面側で絞り込む）
+const TARGET_CATEGORIES = new Set(["super_sento", "onsen", "sauna"]);
+
+// 地図に出す対象施設を、地図表示と絞り込みに必要な項目だけ返す（数千件なので全件返して画面側で絞り込む）
 export const listForMap = query({
   args: {},
   handler: async (ctx) => {
@@ -25,6 +29,55 @@ export const listForMap = query({
       hasRestaurant: f.hasRestaurant,
       isNaturalOnsen: f.isNaturalOnsen,
     }));
+  },
+});
+
+// 詳細パネル用：施設 1 件の全項目
+export const get = query({
+  args: { id: v.id("facilities") },
+  handler: async (ctx, { id }) => {
+    return await ctx.db.get(id);
+  },
+});
+
+// 属性は true/false で設定、null で「不明」に戻す
+const triState = v.optional(v.union(v.boolean(), v.null()));
+const optText = v.optional(v.union(v.string(), v.null()));
+
+// 詳細パネルからの編集。分類を手で直したら確度は high にし、地図に出すかどうかも分類から決め直す
+// TODO(フェーズ5): Clerk 導入後はログイン中のユーザーだけが編集できるようにする
+export const update = mutation({
+  args: {
+    id: v.id("facilities"),
+    patch: v.object({
+      category: v.optional(category),
+      hoursText: optText,
+      priceText: optText,
+      hasManga: triState,
+      hasOutlet: triState,
+      hasParking: triState,
+      hasWifi: triState,
+      hasWorkspace: triState,
+      hasSauna: triState,
+      hasGanbanyoku: triState,
+      hasRestaurant: triState,
+      isNaturalOnsen: triState,
+    }),
+  },
+  handler: async (ctx, { id, patch }) => {
+    const fields: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) continue;
+      // null と空文字はフィールドを消して「不明」に戻す
+      fields[key] = value === null || value === "" ? undefined : typeof value === "string" ? value.trim() : value;
+    }
+    if (patch.category) {
+      fields.confidence = "high";
+      fields.classifyReason = "手動で修正";
+      fields.inTarget = TARGET_CATEGORIES.has(patch.category);
+    }
+    await ctx.db.patch("facilities", id, fields);
+    return null;
   },
 });
 

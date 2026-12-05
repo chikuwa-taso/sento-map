@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { APIProvider, InfoWindow, Map, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import { useEffect } from "react";
+import {
+  APIProvider,
+  AdvancedMarker,
+  ControlPosition,
+  Map,
+  Pin,
+  useMap,
+  useMapsLibrary,
+} from "@vis.gl/react-google-maps";
 import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../convex/_generated/api";
@@ -14,9 +22,13 @@ const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
 const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
 const JAPAN_CENTER = { lat: 36.2, lng: 138.25 };
 
-export function FacilityMap({ facilities }: { facilities: MapFacility[] }) {
-  const [selected, setSelected] = useState<MapFacility | null>(null);
+type Props = {
+  facilities: MapFacility[];
+  selected: MapFacility | null;
+  onSelect: (f: MapFacility | null) => void;
+};
 
+export function FacilityMap({ facilities, selected, onSelect }: Props) {
   return (
     <APIProvider apiKey={API_KEY} language="ja" region="JP">
       <Map
@@ -28,22 +40,21 @@ export function FacilityMap({ facilities }: { facilities: MapFacility[] }) {
         gestureHandling="greedy"
         disableDefaultUI
         zoomControl
+        zoomControlOptions={{ position: ControlPosition.LEFT_BOTTOM }}
         clickableIcons={false}
-        onClick={() => setSelected(null)}
+        onClick={() => onSelect(null)}
       >
-        <ClusteredMarkers facilities={facilities} onSelect={setSelected} />
+        <ClusteredMarkers facilities={facilities} onSelect={onSelect} />
         {selected && (
-          <InfoWindow
-            position={{ lat: selected.lat, lng: selected.lng }}
-            pixelOffset={[0, -30]}
-            onCloseClick={() => setSelected(null)}
-            headerContent={<span className="font-semibold text-gray-900">{selected.name}</span>}
-          >
-            <p className="text-sm text-gray-800">
-              {CATEGORY_META[selected.category].label}
-              {selected.confidence === "low" && <span className="text-gray-500">（分類は要確認）</span>}
-            </p>
-          </InfoWindow>
+          // 選択中の施設は大きいピンを重ねて目立たせる（数千件のマーカーは作り直さない）
+          <AdvancedMarker position={{ lat: selected.lat, lng: selected.lng }} zIndex={100000} title={selected.name}>
+            <Pin
+              background={CATEGORY_META[selected.category].color}
+              borderColor="#111827"
+              glyphColor="#ffffff"
+              scale={1.5}
+            />
+          </AdvancedMarker>
         )}
       </Map>
     </APIProvider>
@@ -95,7 +106,12 @@ function ClusteredMarkers({
         content: pin.element,
         title: f.name,
       });
-      marker.addListener("click", () => onSelect(f));
+      marker.addListener("click", () => {
+        onSelect(f);
+        map.panTo({ lat: f.lat, lng: f.lng });
+        // スマホでは詳細シートが画面の下半分を覆うので、ピンを上寄りに見せる
+        if (window.innerWidth < 640) map.panBy(0, window.innerHeight * 0.25);
+      });
       return marker;
     });
     const clusterer = new MarkerClusterer({ map, markers, renderer: { render: renderCluster } });
