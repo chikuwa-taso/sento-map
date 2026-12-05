@@ -1,0 +1,33 @@
+{
+  "name": "sento-map",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "convex": "convex dev",
+    "data:osm": "node scripts/osm/fetch.mjs && node scripts/osm/fetch-context.mjs && node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
+    "data:classify": "node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
+    "data:import": "node scripts/osm/export-convex.mjs && convex import --table facilities --replace -y data/convex/facilities.jsonl"
+  },
+  "dependencies": {
+    "@googlemaps/markerclusterer": "^2.6.2",
+    "@vis.gl/react-google-maps": "^1.10.2",
+    "convex": "^1.51.1",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

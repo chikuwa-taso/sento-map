@@ -1,0 +1,73 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+// 属性は optional boolean。未設定＝「不明」、true/false＝あり/なし
+export const attributeFields = {
+  hasManga: v.optional(v.boolean()),
+  hasOutlet: v.optional(v.boolean()),
+  hasParking: v.optional(v.boolean()),
+  hasWifi: v.optional(v.boolean()),
+  hasWorkspace: v.optional(v.boolean()),
+  hasSauna: v.optional(v.boolean()),
+  hasGanbanyoku: v.optional(v.boolean()),
+  hasRestaurant: v.optional(v.boolean()),
+  isNaturalOnsen: v.optional(v.boolean()),
+};
+
+export const category = v.union(
+  v.literal("super_sento"),
+  v.literal("onsen"),
+  v.literal("sauna"),
+  v.literal("onsen_small"),
+  v.literal("sento"),
+  v.literal("unknown"),
+);
+
+export default defineSchema({
+  facilities: defineTable({
+    name: v.string(),
+    category,
+    confidence: v.union(v.literal("high"), v.literal("low")),
+    classifyReason: v.optional(v.string()),
+    inTarget: v.boolean(), // 地図に出す対象（スーパー銭湯・日帰り温泉・サウナ）
+    lat: v.number(),
+    lng: v.number(),
+    address: v.optional(v.string()),
+    prefecture: v.optional(v.string()),
+    website: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    hoursText: v.optional(v.string()),
+    priceText: v.optional(v.string()),
+    footprint: v.optional(v.number()), // 建物面積 ㎡（OSM から推定）
+    osmIds: v.array(v.string()),
+    googlePlaceId: v.optional(v.string()),
+    source: v.union(v.literal("osm"), v.literal("manual")),
+    ...attributeFields,
+  })
+    .index("by_inTarget", ["inTarget"])
+    .index("by_category", ["category"]),
+
+  // 訪問状態（記録がない＝未訪問）。userId は Clerk 導入（フェーズ5）後に使う
+  visits: defineTable({
+    userId: v.string(),
+    facilityId: v.id("facilities"),
+    status: v.union(v.literal("visited"), v.literal("want")),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_facility", ["userId", "facilityId"]),
+
+  // 経路の出発地点として登録する場所（自宅・職場など）
+  savedPlaces: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    lat: v.number(),
+    lng: v.number(),
+  }).index("by_user", ["userId"]),
+
+  // 施設の写真（実体は Cloudflare R2、フェーズ7）
+  facilityPhotos: defineTable({
+    facilityId: v.id("facilities"),
+    r2Key: v.string(),
+    uploadedBy: v.string(),
+  }).index("by_facility", ["facilityId"]),
+});
