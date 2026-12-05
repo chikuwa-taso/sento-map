@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sento-map
 
-## Getting Started
+日本国内のスーパー銭湯・日帰り温泉・サウナを地図で一覧し、訪問記録や設備（漫画・コンセント・駐車場など）を管理するブラウザアプリ。
 
-First, run the development server:
+## 構成
+
+- フロントエンド: Next.js（App Router）+ Tailwind CSS
+- 地図: Google Maps JavaScript API（`@vis.gl/react-google-maps` + `@googlemaps/markerclusterer`）
+- バックエンド: Convex（認証は今後 Clerk を導入予定）
+- 施設データ: OpenStreetMap（Overpass API）から取得して分類
+
+## セットアップ
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx convex dev        # 初回は Convex へのログインとプロジェクト作成。.env.local が作られる
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` に Google Maps の API キーを追加する。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+別のターミナルで開発サーバーを起動する。
 
-## Learn More
+```bash
+npm run dev           # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 施設データ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| コマンド | 内容 |
+|---|---|
+| `npm run data:osm` | Overpass から取得 → 建物・駐車場の判定材料を取得 → 分類 → 確認用マップ作成 |
+| `npm run data:classify` | 取得済みデータで分類と確認用マップだけ作り直す |
+| `npm run data:import` | 分類結果を Convex の `facilities` テーブルに取り込む（置き換え） |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+分類結果は `data/osm/facilities.json` に保存される。
 
-## Deploy on Vercel
+## ライセンス表記
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+施設データは © OpenStreetMap contributors（[ODbL](https://opendatacommons.org/licenses/odbl/)）。
