@@ -12,8 +12,8 @@ export const listForMap = query({
       .query("facilities")
       .withIndex("by_inTarget", (q) => q.eq("inTarget", true))
       .collect();
-    // 閉業・休業が分かっている施設は出さない
-    return rows.filter((f) => !f.closure).map((f) => {
+    // 閉業・休業が分かっている施設と、重複などで外した施設は出さない
+    return rows.filter((f) => !f.closure && !f.excluded).map((f) => {
       // 絞り込みは「手入力 → 公式サイトからの自動判定」の順で決まった値を使う
       const a = f.auto?.attributes;
       return {
@@ -115,6 +115,11 @@ export const stats = query({
     return {
       total: all.length,
       inTarget: all.filter((f) => f.inTarget).length,
+      judged: all.filter((f) => f.auto).length,
+      closed: all.filter((f) => f.closure).length,
+      excluded: all.filter((f) => f.excluded).length,
+      googleLinked: all.filter((f) => f.googlePlaceId).length,
+      manuallyClassified: all.filter((f) => f.classifyReason === "手動で修正").length,
       byCategory,
     };
   },

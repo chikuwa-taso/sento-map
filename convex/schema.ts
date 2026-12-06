@@ -69,6 +69,14 @@ export default defineSchema({
     auto: v.optional(autoJudgment), // 公式サイトからの自動判定
     // 閉業・休業が分かった施設。あれば地図に出さない（データは消さずに残す）
     closure: v.optional(v.object({ note: v.string(), sourceUrls: v.array(v.string()), checkedAt: v.number() })),
+    // 地図から外す施設（重複・一般向けでない浴場など）。データは消さずに残す
+    excluded: v.optional(
+      v.object({
+        reason: v.union(v.literal("duplicate"), v.literal("not_public")),
+        note: v.string(),
+        duplicateOf: v.optional(v.id("facilities")),
+      }),
+    ),
     source: v.union(v.literal("osm"), v.literal("manual")),
     ...attributeFields,
   })

@@ -34,7 +34,7 @@ npm run dev           # http://localhost:3000
 |---|---|
 | `npm run data:osm` | Overpass から取得 → 建物・駐車場の判定材料を取得 → 分類 → 確認用マップ作成 |
 | `npm run data:classify` | 取得済みデータで分類と確認用マップだけ作り直す |
-| `npm run data:import` | 分類結果を Convex の `facilities` テーブルに取り込む（置き換え） |
+| `npm run data:import` | 分類結果を Convex の `facilities` テーブルに反映する（OSM の ID で照合して更新・追加。判定結果や手入力は消さない） |
 
 分類結果は `data/osm/facilities.json` に保存される。
 

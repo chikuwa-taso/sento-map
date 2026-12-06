@@ -69,6 +69,31 @@ export const saveClosures = internalMutation({
   },
 });
 
+// 重複・一般向けでない浴場などを地図から外す印を付ける。excluded を null にすると印を外す
+export const saveExclusions = internalMutation({
+  args: {
+    items: v.array(
+      v.object({
+        id: v.id("facilities"),
+        excluded: v.union(
+          v.object({
+            reason: v.union(v.literal("duplicate"), v.literal("not_public")),
+            note: v.string(),
+            duplicateOf: v.optional(v.id("facilities")),
+          }),
+          v.null(),
+        ),
+      }),
+    ),
+  },
+  handler: async (ctx, { items }) => {
+    for (const { id, excluded } of items) {
+      await ctx.db.patch("facilities", id, { excluded: excluded ?? undefined });
+    }
+    return items.length;
+  },
+});
+
 // 判定結果を保存する。手入力の値（トップレベルの各項目）には触らない
 export const saveJudgments = internalMutation({
   args: { items: v.array(v.object({ id: v.id("facilities"), auto: autoJudgment })) },

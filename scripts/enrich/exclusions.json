@@ -1,0 +1,13 @@
+[
+  { "id": "j57ddea9db7fp2dde9za364vg58kgvk0", "reason": "duplicate", "duplicateOf": "j5731bbas8p8fm5bwad8prbwed8khzh1", "note": "下野市 保健福祉センター ゆうゆう館 ＝ ゆうゆう館 天平乃湯" },
+  { "id": "j57em40kdemp9dqvbxq6cs81r18khxr5", "reason": "duplicate", "duplicateOf": "j5761p0mbhcrbszx5dexvv9jxh8kggnj", "note": "ヌーランドさがみゆ ＝ ヌーランドさがみ湯" },
+  { "id": "j57bm9jdknehbnp4401qsdxs3h8kgtce", "reason": "duplicate", "duplicateOf": "j57e23caqbdsxdgzvpn1t1dgbh8kh7bn", "note": "桜環境センター・温浴施設 ＝ だいちの湯" },
+  { "id": "j57bgqgwjv70w8kstvn02gc0bx8kh25q", "reason": "duplicate", "duplicateOf": "j574swdypyrpjamx19jfv37ngn8kgv6s", "note": "喜連川温泉 露天風呂 ＝ さくら市第２温泉浴場 市営露天風呂" },
+  { "id": "j571dctjfd58h269egb6rksjah8khv4m", "reason": "duplicate", "duplicateOf": "j574esm4x3c5g3wvxexeb887c98khvy8", "note": "箱根小涌園 森の湯 は箱根小涌園ユネッサンの一部" },
+  { "id": "j5788fv0q16wkcbparc9pskdr98kg7g4", "reason": "not_public", "note": "筑波大学の学生宿舎の浴場で、学生・教職員専用" },
+  { "id": "j578c9jhjqbqyak5k8k7f6nh3x8kh02m", "reason": "not_public", "note": "入浴施設ではなく温泉の汲み取りスタンド" },
+  { "id": "j578w90rcsv8j2nxp7qkmg5szd8kgb5a", "reason": "not_public", "note": "キャンプ場で、入浴施設の情報なし" },
+  { "id": "j57cvq51brtge4ajsp5xqt8hyh8khm6v", "reason": "not_public", "note": "航空自衛隊熊谷基地の隊員用浴場" },
+  { "id": "j572nybwvsncbsqsqj4cy5yfwn8khmbv", "reason": "not_public", "note": "住宅型有料老人ホームの浴場で、一般向けの日帰り入浴なし" },
+  { "id": "j57995a04gt40qnde74peqgpy98kgyzf", "reason": "closed", "note": "匝瑳市 市民ふれあいセンター：令和7年8月1日から入浴施設は当面休止" }
+]

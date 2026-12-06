@@ -1,6 +1,6 @@
 // 手順5: facilities.json を Convex 取り込み用の JSONL（data/convex/facilities.jsonl）に変換する
 // 使い方: node scripts/osm/export-convex.mjs
-//        npx convex import --table facilities --replace data/convex/facilities.jsonl
+//        node scripts/osm/sync-convex.mjs（既存データを消さずに反映する。--replace での import は判定結果などが消えるので使わない）
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 
 const f = JSON.parse(await readFile(new URL("../../data/osm/facilities.json", import.meta.url), "utf8"));

@@ -10,7 +10,7 @@
     "convex": "convex dev",
     "data:osm": "node scripts/osm/fetch.mjs && node scripts/osm/fetch-context.mjs && node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
     "data:classify": "node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
-    "data:import": "node scripts/osm/export-convex.mjs && convex import --table facilities --replace -y data/convex/facilities.jsonl",
+    "data:import": "node scripts/osm/export-convex.mjs && node scripts/osm/sync-convex.mjs",
     "data:judge": "node --env-file-if-exists=.env.local scripts/enrich/judge-attributes.mjs --api",
     "data:judge:import": "node scripts/enrich/judge-attributes.mjs --import"
   },
