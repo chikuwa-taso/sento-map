@@ -14,5 +14,12 @@
   {"id":"j572vgv926wdtsqe9ebsrajnf58kgc9x","reason":"not_public","note":"万代鉱源泉 躑躅乃湯：草津町の共同湯（無料）。ゆる～とに「コロナ禍以降、区民のみ利用可」とあり、観光客は入れない。以前は観光客も10〜15時に入浴可だった（2018〜2019年の記事）が、現在の状況は公式で確認できず。"},
   {"id":"j57ass1n2pp244ypwk8ym9851h8khkjv","reason":"not_public","note":"いきいきらいふspa：「いきいきらいふSPA荒川」（荒川4-3-3）は入浴特化型の通所介護（デイサービス）で、個室浴の一対一介助。一般の入浴施設ではなく、事業所ページは2026年2月に更新されている。"},
   {"id":"j576br42e3bb1803krxnag2pfx8kg2r9","reason":"not_public","note":"サウナ付き温泉：座標は成田市馬場の「ホテルマイステイズプレミア成田」（OSMノード、2026-07-12確認で550円・6-11/15-22時）内の大浴場。日帰りの記載はなく宿泊者向け。公式サイトは未読で、宿泊者限定かはJTB/じゃらん等の"},
-  {"id":"j57c5gqbgbs1szhvakgd37yzsn8khw2v","reason":"not_public","note":"長者ヶ谷津温泉：旧温泉旅館を改装したデイサービス「野ばら 長者ヶ谷津温泉館」(介護サービス情報の2026-06時点)。一般の入浴利用を示す情報は見つからない。"}
+  {"id":"j57c5gqbgbs1szhvakgd37yzsn8khw2v","reason":"not_public","note":"長者ヶ谷津温泉：旧温泉旅館を改装したデイサービス「野ばら 長者ヶ谷津温泉館」(介護サービス情報の2026-06時点)。一般の入浴利用を示す情報は見つからない。"},
+  {"id":"j57chgb9m5dnyj3brhfwkc8dmd8khdf1","reason":"duplicate","duplicateOf":"j57f3pqc3z9hr3ctfdgatwcrt98kgds0","note":"有馬街道温泉 すずらんの湯 ＝ 鈴蘭の湯"},
+  {"id":"j57d27kadrqbkde969j9tp2fdx8khqf7","reason":"duplicate","duplicateOf":"j576esqnpmh35x56fbkgp35kmx8kh7xq","note":"南あわじクア施設 さんゆ～館 ＝ さんゆ〜館"},
+  {"id":"j573hf4epx29qh3v7bjy0zak8h8khmkx","reason":"duplicate","duplicateOf":"j570f49k6bd8ww8mh3007amt818kg8fs","note":"美健SPA 湯櫻 ＝ SPAキセラ川西（同住所）"},
+  {"id":"j576ma5qgfv3g9xcnr3araxaxs8kgp28","reason":"duplicate","duplicateOf":"j5785ageehcdwfdx9ws1nrjzps8khp13","note":"渡瀬温泉 ＝ わたらせ温泉 大露天風呂"},
+  {"id":"j5722yw25189c7ej54d9pttgf58kh5dv","reason":"not_public","note":"コセロ：新宮市のエステサロンで入浴施設ではない"},
+  {"id":"j57exmtdymmtnzdq7nn3kq341x8kg8ep","reason":"not_public","note":"河内長野市立福祉センター 錦渓苑：60歳以上・障がい者などが対象の福祉施設"},
+  {"id":"j57dfgjh5d7jr58a6c9v2vpb1h8kgms2","reason":"not_public","note":"やわた流れ橋交流プラザ 四季彩館：公式・市の案内に浴場の記載なし"}
 ]
