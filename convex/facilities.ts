@@ -1,6 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { category } from "./schema";
+import { currentUserKey, requireUserKey } from "./lib/auth";
 
 const TARGET_CATEGORIES = new Set(["super_sento", "onsen", "sauna"]);
 
@@ -49,8 +50,7 @@ export const get = query({
 const triState = v.optional(v.union(v.boolean(), v.null()));
 const optText = v.optional(v.union(v.string(), v.null()));
 
-// 詳細パネルからの編集。分類を手で直したら確度は high にし、地図に出すかどうかも分類から決め直す
-// TODO(フェーズ5): Clerk 導入後はログイン中のユーザーだけが編集できるようにする
+// 詳細パネルからの編集（ログイン必須）。分類を手で直したら確度は high にし、地図に出すかどうかも分類から決め直す
 export const update = mutation({
   args: {
     id: v.id("facilities"),
@@ -70,6 +70,7 @@ export const update = mutation({
     }),
   },
   handler: async (ctx, { id, patch }) => {
+    await requireUserKey(ctx);
     const fields: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(patch)) {
       if (value === undefined) continue;
@@ -87,10 +88,11 @@ export const update = mutation({
 });
 
 // 詳細パネルで Google 上の施設を探した結果を記録する（place_id のみ保存。見つからなければ日時だけ残す）
-// TODO(フェーズ5): Clerk 導入後はログイン中のユーザーだけが書き込めるようにする
+// 未ログインのときは何もしない（閲覧だけの人の操作でデータが書き換わらないように）
 export const setGooglePlace = mutation({
   args: { id: v.id("facilities"), placeId: v.union(v.string(), v.null()) },
   handler: async (ctx, { id, placeId }) => {
+    if (!(await currentUserKey(ctx))) return null;
     await ctx.db.patch(
       "facilities",
       id,

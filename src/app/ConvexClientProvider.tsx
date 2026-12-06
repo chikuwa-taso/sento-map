@@ -1,7 +1,10 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { ConvexProviderWithClerk } from "convex/react-clerk";
 import type { ReactNode } from "react";
+import { clerkEnabled } from "@/lib/auth";
 
 const url = process.env.NEXT_PUBLIC_CONVEX_URL;
 const convex = url ? new ConvexReactClient(url) : null;
@@ -15,5 +18,12 @@ export function ConvexClientProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <ConvexProvider client={convex}>{children}</ConvexProvider>;
+  // ログインしていれば Clerk のトークンを Convex に渡す
+  return clerkEnabled ? (
+    <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+      {children}
+    </ConvexProviderWithClerk>
+  ) : (
+    <ConvexProvider client={convex}>{children}</ConvexProvider>
+  );
 }

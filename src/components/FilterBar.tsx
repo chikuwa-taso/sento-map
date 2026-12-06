@@ -1,6 +1,7 @@
 "use client";
 
 import { ATTRIBUTES } from "@/lib/attributes";
+import { AccountButton } from "./AccountButton";
 import { CATEGORY_META, MAP_CATEGORIES } from "@/lib/categories";
 import { DEFAULT_FILTERS, toggle, type Filters } from "@/lib/filters";
 
@@ -30,6 +31,7 @@ export function FilterBar({ filters, onChange, shown, total }: Props) {
         <span className="shrink-0 text-xs tabular-nums text-gray-600">
           {shown === null ? "…" : `${shown.toLocaleString()} / ${total?.toLocaleString()} 件`}
         </span>
+        <AccountButton />
       </div>
 
       <div className="-mx-2 mt-2 flex gap-1.5 overflow-x-auto px-2 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">

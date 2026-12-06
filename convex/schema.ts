@@ -83,7 +83,7 @@ export default defineSchema({
     .index("by_inTarget", ["inTarget"])
     .index("by_category", ["category"]),
 
-  // 訪問状態（記録がない＝未訪問）。userId は Clerk 導入（フェーズ5）後に使う
+  // 訪問状態（記録がない＝未訪問）。userId はログインユーザーの tokenIdentifier（convex/lib/auth.ts）
   visits: defineTable({
     userId: v.string(),
     facilityId: v.id("facilities"),

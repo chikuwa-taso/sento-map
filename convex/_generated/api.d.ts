@@ -10,7 +10,9 @@
 
 import type * as enrich from "../enrich.js";
 import type * as facilities from "../facilities.js";
+import type * as lib_auth from "../lib/auth.js";
 import type * as osmSync from "../osmSync.js";
+import type * as visits from "../visits.js";
 
 import type {
   ApiFromModules,
@@ -21,7 +23,9 @@ import type {
 declare const fullApi: ApiFromModules<{
   enrich: typeof enrich;
   facilities: typeof facilities;
+  "lib/auth": typeof lib_auth;
   osmSync: typeof osmSync;
+  visits: typeof visits;
 }>;
 
 /**

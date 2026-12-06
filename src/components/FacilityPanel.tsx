@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
+import { useSignedIn } from "@/lib/useSignedIn";
 import type { FunctionArgs } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
@@ -15,6 +16,8 @@ type Props = { id: Id<"facilities">; onClose: () => void };
 export function FacilityPanel({ id, onClose }: Props) {
   const facility = useQuery(api.facilities.get, { id });
   const update = useMutation(api.facilities.update);
+  // 編集と訪問記録はログインしているときだけ
+  const isAuthenticated = useSignedIn();
 
   return (
     <aside
@@ -30,6 +33,7 @@ export function FacilityPanel({ id, onClose }: Props) {
           key={facility._id}
           f={facility}
           onClose={onClose}
+          canEdit={isAuthenticated}
           save={(patch) => update({ id, patch })}
         />
       )}
@@ -39,7 +43,17 @@ export function FacilityPanel({ id, onClose }: Props) {
 
 type Patch = FunctionArgs<typeof api.facilities.update>["patch"];
 
-function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => void; save: (p: Patch) => void }) {
+function Details({
+  f,
+  onClose,
+  canEdit,
+  save,
+}: {
+  f: Doc<"facilities">;
+  onClose: () => void;
+  canEdit: boolean;
+  save: (p: Patch) => void;
+}) {
   const meta = CATEGORY_META[f.category];
   const gmaps = `https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}`;
 
@@ -69,6 +83,16 @@ function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => vo
       </header>
 
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
+        {canEdit ? (
+          <VisitButtons facilityId={f._id} />
+        ) : (
+          <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+            ログインすると「行った／行きたい」の記録と、設備などの修正ができます。
+          </p>
+        )}
+
+        {/* 未ログインのときは編集用のボタン・入力欄をまとめて無効にする */}
+        <fieldset disabled={!canEdit} className="contents">
         <section>
           <h3 className="mb-2 text-xs font-semibold text-gray-500">設備・特徴</h3>
           <ul className="space-y-1.5">
@@ -160,6 +184,7 @@ function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => vo
             町の銭湯・不明・小規模温泉にすると地図から消えます。
           </p>
         </section>
+        </fieldset>
 
         <section className="flex flex-wrap gap-2 pb-2 text-sm">
           <a
@@ -183,6 +208,40 @@ function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => vo
         </section>
       </div>
     </>
+  );
+}
+
+const VISIT_OPTIONS = [
+  { v: "visited", label: "行った", on: "bg-emerald-600 text-white border-emerald-600" },
+  { v: "want", label: "行きたい", on: "bg-amber-500 text-white border-amber-500" },
+] as const;
+
+// 自分の訪問状態。押したボタンをもう一度押すと「未訪問」に戻る
+function VisitButtons({ facilityId }: { facilityId: Id<"facilities"> }) {
+  const mine = useQuery(api.visits.mine);
+  const setVisit = useMutation(api.visits.set);
+  const current = mine?.find((m) => m.facilityId === facilityId)?.status ?? null;
+  return (
+    <div className="flex gap-2" role="group" aria-label="訪問状態">
+      {VISIT_OPTIONS.map((o) => {
+        const on = current === o.v;
+        return (
+          <button
+            key={o.v}
+            type="button"
+            aria-pressed={on}
+            disabled={mine === undefined}
+            onClick={() => setVisit({ facilityId, status: on ? null : o.v })}
+            className={
+              "flex-1 rounded-lg border px-3 py-1.5 text-sm font-medium " +
+              (on ? o.on : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50")
+            }
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
