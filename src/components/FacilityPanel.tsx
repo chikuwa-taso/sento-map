@@ -7,6 +7,7 @@ import { api } from "../../convex/_generated/api";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
 import { ATTRIBUTES, type AttributeKey } from "@/lib/attributes";
 import { CATEGORY_META, type Category } from "@/lib/categories";
+import { GooglePlaceInfo, Row } from "./GooglePlaceInfo";
 
 type Props = { id: Id<"facilities">; onClose: () => void };
 
@@ -71,34 +72,71 @@ function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => vo
         <section>
           <h3 className="mb-2 text-xs font-semibold text-gray-500">設備・特徴</h3>
           <ul className="space-y-1.5">
-            {ATTRIBUTES.map((a) => (
-              <li key={a.key} className="flex items-center justify-between gap-3">
-                <span className="text-sm">{a.label}</span>
-                <TriState value={f[a.key]} onChange={(v) => save({ [a.key]: v } as Record<AttributeKey, boolean | null>)} />
-              </li>
-            ))}
+            {ATTRIBUTES.map((a) => {
+              // 手入力がなければ公式サイトからの自動判定を表示する（ボタンを押すと手入力として保存）
+              const auto = f[a.key] === undefined ? f.auto?.attributes[a.key] : undefined;
+              return (
+                <li key={a.key}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm">
+                      {a.label}
+                      {auto && <span className="ml-1.5 rounded bg-sky-100 px-1 py-0.5 text-[10px] text-sky-800">自動</span>}
+                    </span>
+                    <TriState
+                      value={f[a.key] ?? auto?.value}
+                      onChange={(v) => save({ [a.key]: v } as Record<AttributeKey, boolean | null>)}
+                    />
+                  </div>
+                  {auto && (
+                    <p className="mt-0.5 truncate text-[11px] text-gray-500" title={auto.evidence}>
+                      「{auto.evidence}」
+                      <a className="ml-1 underline" href={auto.url} target="_blank" rel="noreferrer">
+                        出典
+                      </a>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
 
         <section className="space-y-2 text-sm">
           <h3 className="text-xs font-semibold text-gray-500">基本情報</h3>
-          <EditableText label="営業時間" value={f.hoursText} onSave={(v) => save({ hoursText: v })} />
-          <EditableText label="料金" value={f.priceText} onSave={(v) => save({ priceText: v })} />
-          {f.address && <Row label="住所">{f.address}</Row>}
-          {f.phone && (
-            <Row label="電話">
-              <a className="text-blue-700 underline" href={`tel:${f.phone}`}>
-                {f.phone}
-              </a>
-            </Row>
-          )}
-          {f.website && (
-            <Row label="Web">
-              <a className="break-all text-blue-700 underline" href={f.website} target="_blank" rel="noreferrer">
-                {f.website}
-              </a>
-            </Row>
-          )}
+          <GooglePlaceInfo
+            f={f}
+            fallback={
+              <>
+                {f.address && <Row label="住所">{f.address}</Row>}
+                {f.phone && (
+                  <Row label="電話">
+                    <a className="text-blue-700 underline" href={`tel:${f.phone}`}>
+                      {f.phone}
+                    </a>
+                  </Row>
+                )}
+                {f.website && (
+                  <Row label="Web">
+                    <a className="break-all text-blue-700 underline" href={f.website} target="_blank" rel="noreferrer">
+                      {f.website}
+                    </a>
+                  </Row>
+                )}
+              </>
+            }
+          />
+          <EditableText
+            label="料金"
+            value={f.priceText ?? f.auto?.priceText}
+            auto={!f.priceText && !!f.auto?.priceText}
+            onSave={(v) => save({ priceText: v })}
+          />
+          <EditableText
+            label="時間メモ"
+            value={f.hoursText ?? f.auto?.hoursText}
+            auto={!f.hoursText && !!f.auto?.hoursText}
+            onSave={(v) => save({ hoursText: v })}
+          />
         </section>
 
         <section className="space-y-2 text-sm">
@@ -148,15 +186,6 @@ function Details({ f, onClose, save }: { f: Doc<"facilities">; onClose: () => vo
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <span className="w-16 shrink-0 text-gray-500">{label}</span>
-      <span className="min-w-0 flex-1">{children}</span>
-    </div>
-  );
-}
-
 const TRI = [
   { v: true, label: "あり" },
   { v: false, label: "なし" },
@@ -199,10 +228,12 @@ function TriState({ value, onChange }: { value: boolean | undefined; onChange: (
 function EditableText({
   label,
   value,
+  auto = false,
   onSave,
 }: {
   label: string;
   value: string | undefined;
+  auto?: boolean; // 公式サイトからの自動判定の値を表示しているか
   onSave: (v: string | null) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -220,6 +251,7 @@ function EditableText({
           title="クリックして編集"
         >
           {value || <span className="text-gray-400">未入力（クリックで入力）</span>}
+          {auto && <span className="ml-1.5 rounded bg-sky-100 px-1 py-0.5 text-[10px] text-sky-800">自動</span>}
         </button>
       ) : (
         <input

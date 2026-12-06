@@ -10,7 +10,9 @@
     "convex": "convex dev",
     "data:osm": "node scripts/osm/fetch.mjs && node scripts/osm/fetch-context.mjs && node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
     "data:classify": "node scripts/osm/classify.mjs && node scripts/osm/preview.mjs",
-    "data:import": "node scripts/osm/export-convex.mjs && convex import --table facilities --replace -y data/convex/facilities.jsonl"
+    "data:import": "node scripts/osm/export-convex.mjs && convex import --table facilities --replace -y data/convex/facilities.jsonl",
+    "data:judge": "node --env-file-if-exists=.env.local scripts/enrich/judge-attributes.mjs --api",
+    "data:judge:import": "node scripts/enrich/judge-attributes.mjs --import"
   },
   "dependencies": {
     "@googlemaps/markerclusterer": "^2.6.2",
@@ -21,6 +23,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

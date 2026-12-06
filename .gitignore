@@ -45,3 +45,4 @@ next-env.d.ts
 /data/osm/context.json
 /data/osm/preview.html
 /data/convex/
+/data/enrich/

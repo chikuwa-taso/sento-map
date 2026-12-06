@@ -14,6 +14,29 @@ export const attributeFields = {
   isNaturalOnsen: v.optional(v.boolean()),
 };
 
+// AI が公式サイトから判定した設備 1 項目。value は「あり/なし」、evidence はサイトからの引用
+const autoAttribute = v.optional(v.object({ value: v.boolean(), evidence: v.string(), url: v.string() }));
+
+// 公式サイトからの自動判定結果。手入力（トップレベルの各項目）とは分けて持ち、表示では手入力を優先する
+export const autoJudgment = v.object({
+  judgedAt: v.number(),
+  model: v.string(),
+  sourceUrls: v.array(v.string()),
+  hoursText: v.optional(v.string()),
+  priceText: v.optional(v.string()),
+  attributes: v.object({
+    hasManga: autoAttribute,
+    hasOutlet: autoAttribute,
+    hasParking: autoAttribute,
+    hasWifi: autoAttribute,
+    hasWorkspace: autoAttribute,
+    hasSauna: autoAttribute,
+    hasGanbanyoku: autoAttribute,
+    hasRestaurant: autoAttribute,
+    isNaturalOnsen: autoAttribute,
+  }),
+});
+
 export const category = v.union(
   v.literal("super_sento"),
   v.literal("onsen"),
@@ -40,7 +63,12 @@ export default defineSchema({
     priceText: v.optional(v.string()),
     footprint: v.optional(v.number()), // 建物面積 ㎡（OSM から推定）
     osmIds: v.array(v.string()),
+    // Google の規約上、保存してよいのは place_id だけ。中身は表示のたびに取得する
     googlePlaceId: v.optional(v.string()),
+    googleLookupFailedAt: v.optional(v.number()), // Google 上で見つからなかった日時（しばらく再検索しない）
+    auto: v.optional(autoJudgment), // 公式サイトからの自動判定
+    // 閉業・休業が分かった施設。あれば地図に出さない（データは消さずに残す）
+    closure: v.optional(v.object({ note: v.string(), sourceUrls: v.array(v.string()), checkedAt: v.number() })),
     source: v.union(v.literal("osm"), v.literal("manual")),
     ...attributeFields,
   })

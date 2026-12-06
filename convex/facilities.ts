@@ -12,23 +12,28 @@ export const listForMap = query({
       .query("facilities")
       .withIndex("by_inTarget", (q) => q.eq("inTarget", true))
       .collect();
-    return rows.map((f) => ({
-      _id: f._id,
-      name: f.name,
-      category: f.category,
-      confidence: f.confidence,
-      lat: f.lat,
-      lng: f.lng,
-      hasManga: f.hasManga,
-      hasOutlet: f.hasOutlet,
-      hasParking: f.hasParking,
-      hasWifi: f.hasWifi,
-      hasWorkspace: f.hasWorkspace,
-      hasSauna: f.hasSauna,
-      hasGanbanyoku: f.hasGanbanyoku,
-      hasRestaurant: f.hasRestaurant,
-      isNaturalOnsen: f.isNaturalOnsen,
-    }));
+    // 閉業・休業が分かっている施設は出さない
+    return rows.filter((f) => !f.closure).map((f) => {
+      // 絞り込みは「手入力 → 公式サイトからの自動判定」の順で決まった値を使う
+      const a = f.auto?.attributes;
+      return {
+        _id: f._id,
+        name: f.name,
+        category: f.category,
+        confidence: f.confidence,
+        lat: f.lat,
+        lng: f.lng,
+        hasManga: f.hasManga ?? a?.hasManga?.value,
+        hasOutlet: f.hasOutlet ?? a?.hasOutlet?.value,
+        hasParking: f.hasParking ?? a?.hasParking?.value,
+        hasWifi: f.hasWifi ?? a?.hasWifi?.value,
+        hasWorkspace: f.hasWorkspace ?? a?.hasWorkspace?.value,
+        hasSauna: f.hasSauna ?? a?.hasSauna?.value,
+        hasGanbanyoku: f.hasGanbanyoku ?? a?.hasGanbanyoku?.value,
+        hasRestaurant: f.hasRestaurant ?? a?.hasRestaurant?.value,
+        isNaturalOnsen: f.isNaturalOnsen ?? a?.isNaturalOnsen?.value,
+      };
+    });
   },
 });
 
@@ -77,6 +82,22 @@ export const update = mutation({
       fields.inTarget = TARGET_CATEGORIES.has(patch.category);
     }
     await ctx.db.patch("facilities", id, fields);
+    return null;
+  },
+});
+
+// 詳細パネルで Google 上の施設を探した結果を記録する（place_id のみ保存。見つからなければ日時だけ残す）
+// TODO(フェーズ5): Clerk 導入後はログイン中のユーザーだけが書き込めるようにする
+export const setGooglePlace = mutation({
+  args: { id: v.id("facilities"), placeId: v.union(v.string(), v.null()) },
+  handler: async (ctx, { id, placeId }) => {
+    await ctx.db.patch(
+      "facilities",
+      id,
+      placeId
+        ? { googlePlaceId: placeId, googleLookupFailedAt: undefined }
+        : { googlePlaceId: undefined, googleLookupFailedAt: Date.now() },
+    );
     return null;
   },
 });
